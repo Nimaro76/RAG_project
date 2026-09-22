@@ -1,0 +1,8 @@
+# Core runtime. Deliberately small: the RAG mechanics are implemented in this
+# repo rather than pulled in from a framework, so there is no LangChain here.
+fastapi>=0.115
+uvicorn[standard]>=0.30
+numpy>=1.26
+pydantic>=2.7
+pyyaml>=6.0
+openai>=1.40

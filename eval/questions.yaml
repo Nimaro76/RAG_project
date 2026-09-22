@@ -1,0 +1,118 @@
+# Gold evaluation set.
+#
+# Each entry has:
+#   question       - what a user would actually type
+#   gold_sources   - path fragments of the document(s) that contain the answer.
+#                    A retrieval is a "hit" if any retrieved chunk comes from a
+#                    source whose path contains one of these fragments.
+#   reference      - a short correct answer, used by the LLM judge for
+#                    correctness. Keep it factual and short.
+#   type           - semantic | lexical | negative
+#                    semantic: paraphrased, tests the embeddings
+#                    lexical : exact symbol/flag, tests BM25
+#                    negative: the corpus does NOT answer it; the system must
+#                              say "I don't know". These catch hallucination,
+#                              and most eval sets forget them.
+#
+# Grow this set as you find failures. 30-50 questions is enough to see real
+# differences between configurations; below ~20 the noise dominates.
+
+- question: What range of domain IDs is safe to use in ROS 2?
+  gold_sources: ["About-Domain-ID"]
+  reference: >
+    Domain IDs between 0 and 101 inclusive are safe on all platforms. On Linux,
+    101-232 overlaps the ephemeral port range, so 0-101 and 215-232 avoid
+    collisions.
+  type: semantic
+
+- question: How do nodes find each other in ROS 2?
+  gold_sources: ["About-Discovery"]
+  reference: >
+    Discovery is automatic through the middleware. A node advertises its
+    presence to other nodes on the same ROS domain, nodes respond with
+    information about themselves, and nodes keep advertising periodically so
+    connections can be made to nodes that appear later.
+  type: semantic
+
+- question: What is the difference between volatile and transient local durability?
+  gold_sources: ["About-Quality-of-Service-Settings"]
+  reference: >
+    With transient local durability the publisher keeps samples so that
+    late-joining subscriptions still receive them. With volatile durability no
+    attempt is made to persist samples, so a subscription only gets messages
+    published after it joined.
+  type: semantic
+
+- question: What environment variable sets the ROS domain?
+  gold_sources: ["About-Domain-ID", "About-Discovery"]
+  reference: ROS_DOMAIN_ID.
+  type: lexical
+
+- question: Which build type do I pass to ros2 pkg create for a CMake package?
+  gold_sources: ["Developing-a-ROS-2-Package"]
+  reference: >
+    --build-type ament_cmake. For a pure Python package it is
+    --build-type ament_python.
+  type: lexical
+
+- question: Why should I avoid the synchronous call() API for Python service clients?
+  gold_sources: ["Sync-Vs-Async"]
+  reference: >
+    Because it is easy to cause deadlock. The ROS 2 documentation recommends
+    not using the synchronous call() API and using the asynchronous client
+    instead.
+  type: semantic
+
+- question: What is a composable node and why would I use one?
+  gold_sources: ["About-Composition", "Composition"]
+  reference: >
+    Composition lets several nodes run inside a single process instead of one
+    process per node, which avoids serialising and copying messages between
+    them and reduces overhead.
+  type: semantic
+
+- question: How do I record and play back messages in ROS 2?
+  gold_sources: ["Ros2bag", "Recording", "rosbag"]
+  reference: >
+    With ros2 bag: ros2 bag record to capture topics and ros2 bag play to
+    replay the recorded data.
+  type: semantic
+
+- question: What does tf2 do?
+  gold_sources: ["Tf2"]
+  reference: >
+    tf2 keeps track of coordinate frames over time and lets you transform
+    points, vectors and poses between any two frames at a given time.
+  type: semantic
+
+- question: How do I set a parameter from the command line?
+  gold_sources: ["Using-ros2-param", "Understanding-ROS2-Parameters"]
+  reference: >
+    With the ros2 param command, for example ros2 param set <node_name>
+    <parameter_name> <value>.
+  type: lexical
+
+- question: What is the difference between a service and an action in ROS 2?
+  gold_sources: ["Understanding-ROS2-Actions", "Understanding-ROS2-Services"]
+  reference: >
+    A service is a single request/response call that blocks until it returns.
+    An action is for long-running tasks: it gives feedback while it runs and
+    can be cancelled before it finishes.
+  type: semantic
+
+- question: How do I build only one package with colcon?
+  gold_sources: ["Colcon-Tutorial", "Developing-a-ROS-2-Package"]
+  reference: >
+    Use colcon build with --packages-select <package_name>.
+  type: lexical
+
+# --- negative cases: the corpus cannot answer these -----------------------
+- question: What is the airspeed velocity of an unladen swallow?
+  gold_sources: []
+  reference: The documentation does not contain this information.
+  type: negative
+
+- question: What was the closing share price of Siemens yesterday?
+  gold_sources: []
+  reference: The documentation does not contain this information.
+  type: negative

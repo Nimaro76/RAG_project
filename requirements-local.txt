@@ -1,0 +1,4 @@
+# Optional: run embeddings locally instead of calling an API.
+# Pulls in torch, so it is a large install. Use with EMBEDDING_BACKEND=local.
+-r requirements.txt
+sentence-transformers>=3.0
